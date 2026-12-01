@@ -1,0 +1,7 @@
+PASS  test_energy_balance_closes
+PASS  test_grid_convergence
+PASS  test_agrees_with_epsilon_ntu
+PASS  test_more_plates_more_duty
+PASS  test_unequal_pass_pressure_sum
+PASS  test_uniform_temperature_is_equilibrium
+PASS  test_search_continues_after_pressure_failure

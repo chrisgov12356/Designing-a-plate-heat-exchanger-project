@@ -1,0 +1,12 @@
+{
+  "256": {
+    "evaluations": 3072,
+    "fraction_meeting_both_constraints": 0.3642578125,
+    "note": "Fraction across structured sensitivity samples, not an operating reliability estimate."
+  },
+  "512": {
+    "evaluations": 6144,
+    "fraction_meeting_both_constraints": 0.3583984375,
+    "note": "Fraction across structured sensitivity samples, not an operating reliability estimate."
+  }
+}

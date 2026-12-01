@@ -59,3 +59,7 @@ Variable parameters/conditions:
   - Flow rate of hot water through heat exchanger
   - Number of plates used
 ​​​
+
+## Ben's design search and preliminary sensitivity analysis
+
+The self-contained [ben_solution](ben_solution/README.md) folder contains the verified design search, local/Morris/Sobol sensitivity analyses, result figures, and report section. Run `python run.py` from that folder after installing its requirements. These results use the supplied constant-property model and provisional sensitivity ranges; the existing root model is preserved.

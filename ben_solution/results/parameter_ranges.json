@@ -1,0 +1,78 @@
+{
+  "status": "PROVISIONAL independent uniform scenario ranges; not literature-validated",
+  "problem": {
+    "num_vars": 10,
+    "names": [
+      "nu_scale",
+      "re_exponent",
+      "Rf_hot",
+      "Rf_cold",
+      "gap",
+      "cold_viscosity",
+      "hot_T",
+      "hot_flow",
+      "plate_k",
+      "friction_scale"
+    ],
+    "bounds": [
+      [
+        0.8,
+        1.2
+      ],
+      [
+        0.6,
+        0.7
+      ],
+      [
+        0,
+        6.666666666666667e-05
+      ],
+      [
+        0,
+        0.0002
+      ],
+      [
+        0.002,
+        0.005
+      ],
+      [
+        0.000357,
+        0.0006630000000000001
+      ],
+      [
+        85,
+        95
+      ],
+      [
+        3.7362104166666663,
+        5.054872916666666
+      ],
+      [
+        14,
+        19
+      ],
+      [
+        0.8,
+        1.2
+      ]
+    ]
+  },
+  "base": [
+    1.0,
+    0.65,
+    3.3333333333333335e-05,
+    0.0001,
+    0.003,
+    0.00051,
+    90.0,
+    4.3955416666666665,
+    19.0,
+    1.0
+  ],
+  "design": {
+    "plates": 59,
+    "passes": 2
+  },
+  "grid": 10,
+  "seed": 2026
+}

@@ -1,0 +1,47 @@
+[
+  {
+    "plates": 12,
+    "passes": 1,
+    "balance_error": 9.610844388224453e-16
+  },
+  {
+    "plates": 12,
+    "passes": 2,
+    "balance_error": 2.793767689636356e-14
+  },
+  {
+    "plates": 12,
+    "passes": 3,
+    "balance_error": 3.4213394683544467e-14
+  },
+  {
+    "plates": 40,
+    "passes": 1,
+    "balance_error": 2.9961961886186477e-15
+  },
+  {
+    "plates": 40,
+    "passes": 2,
+    "balance_error": 1.0362360264630056e-14
+  },
+  {
+    "plates": 40,
+    "passes": 3,
+    "balance_error": 1.3378873437415914e-14
+  },
+  {
+    "plates": 48,
+    "passes": 1,
+    "balance_error": 1.1166621869961631e-15
+  },
+  {
+    "plates": 48,
+    "passes": 2,
+    "balance_error": 8.427363568157718e-15
+  },
+  {
+    "plates": 48,
+    "passes": 3,
+    "balance_error": 6.585158319406543e-14
+  }
+]
