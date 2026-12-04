@@ -58,4 +58,12 @@ Variable parameters/conditions:
   - Flow rate of oil/hexane stream through heat exchanger
   - Flow rate of hot water through heat exchanger
   - Number of plates used
+
+**Files Included in GitHub Package**
+  - model.ipynb: this file is the main interactive Python notebook that contains the code we have been writing to generate and run the computational model for a plate heat exchanger design which would theoretically be used to pre-heat a mixture of rice bran oil and hexane before the stream enters a flash tank 
+  - model.py: this file contains the straight Python code written for our model
+  - phe.py: this file defining the heat exchanger parameters; number of plates, space between each plate, plate material, number of passes, countercurrent flow, etc.
+  - test_model.py: contains the mathematical calculations that justify the sizing/parameters, energy draw, pressure drop across system for the heat exchanger design (from reference project paper)
+  - design_search.py: this file will be used to compute alternative design specs using different input data and design criteria
+  - TO BE ADDED: correlation of viscosity at high temps for comparable vegetable oil (Christina to generate plots and find best extrapolation for rice bran oil at high temp)
 ​​​
