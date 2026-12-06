@@ -65,5 +65,5 @@ Variable parameters/conditions:
   - phe.py: this file defining the heat exchanger parameters; number of plates, space between each plate, plate material, number of passes, countercurrent flow, etc.
   - test_model.py: contains the mathematical calculations that justify the sizing/parameters, energy draw, pressure drop across system for the heat exchanger design (from reference project paper)
   - design_search.py: this file will be used to compute alternative design specs using different input data and design criteria
-  - TO BE ADDED: correlation of viscosity at high temps for comparable vegetable oil (Christina to generate plots and find best extrapolation for rice bran oil at high temp)
+  - Viscosity Estimation.ipynb: modeling rice bran oil viscosity and extrapolating to predict it at higher temps as well as comparing against viscosity data for similar vegetable oils that were measured across a broader temp range which spans over the temps we needed rice bran oil viscosity data for
 ​​​
