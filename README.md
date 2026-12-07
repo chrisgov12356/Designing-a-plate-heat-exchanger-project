@@ -67,3 +67,27 @@ Variable parameters/conditions:
   - design_search.py: this file will be used to compute alternative design specs using different input data and design criteria
   - Viscosity Estimation.ipynb: modeling rice bran oil viscosity and extrapolating to predict it at higher temps as well as comparing against viscosity data for similar vegetable oils that were measured across a broader temp range which spans over the temps we needed rice bran oil viscosity data for
 ​​​
+
+## Ben's contribution
+
+**Benjamin Uloh — design search, verification and sensitivity analysis**
+
+My responsibility is to find the smallest plate count and pass arrangement that reaches a miscella outlet temperature of at least 70 °C while keeping the pressure drop on each side at or below 100 kPa. I also maintain the command-line workflow, produce result figures, and use local sensitivities, Morris screening and Sobol indices to identify the inputs that most affect performance.
+
+### Approach and uncertainty
+
+I will first use the constant-property model to rate the capstone's 13-plate unit, then enumerate candidate designs and accept a design only when both the thermal and hydraulic constraints pass. Verification covers energy conservation, grid refinement, approximate agreement with the counterflow effectiveness–NTU solution, and pressure losses calculated from each pass's actual channel count. The design search must continue after a thermally sufficient design fails the pressure-drop limit.
+
+The initial sensitivity scenarios are hot-water inlet temperature of 85–95 °C, hot-water flow within ±15% of nominal, and plate gap of 2–5 mm, from section 5 of Chris's proposal. Additional provisional scenarios are a Nusselt coefficient multiplier of 0.8–1.2, Reynolds exponent of 0.60–0.70, fouling resistance from zero to twice each capstone nominal value, and miscella viscosity within ±30% of the capstone value of 0.00051 Pa s. These are exploration ranges, not measured confidence intervals; I will revise them using Christina's property data and uncertainty table before drawing final sensitivity conclusions.
+
+The [design-search and preliminary sensitivity branch](https://github.com/chrisgov12356/Designing-a-plate-heat-exchanger-project/tree/ben/design-search-sensitivity/ben_solution) contains a self-contained implementation, seven verification checks, result figures and a report section. It uses constant properties and provisional uncertainty ranges; it still needs team review and integration with the variable-property model. My review responsibility is Chris's model code; Christina reviews my work.
+
+### References supporting my work
+
+- **Governor (2022), Design of Plate Heat Exchanger, chapter 9 of the KNUST capstone report:** stream properties, geometry, and hand calculations for the initial rating comparison.
+- **Gut and Pinto (2003), Modeling of plate heat exchangers with generalized configurations:** channel/pass modeling framework for comparing configurations. [DOI](https://doi.org/10.1016/S0017-9310(03)00040-1).
+- **Herman and Usher (2017), SALib: An open-source Python library for Sensitivity Analysis:** Morris and Sobol implementations for the sensitivity workflow. [Paper](https://joss.theoj.org/papers/10.21105/joss.00097).
+
+### Use of AI for Ben's contribution
+
+Codex assisted with the search and pass-pressure-loss corrections, sensitivity scripts, numerical execution, figures and this README contribution. The executed checks include energy conservation, grid convergence, approximate effectiveness–NTU agreement, increasing duty with plate count, pass-loss summation, isothermal equilibrium, and continued search after a pressure failure. These checks establish numerical consistency, not experimental validation; the assumptions, ranges and interpretations require my review before submission.
