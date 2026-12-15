@@ -6,7 +6,7 @@ Initial model will attempt to confirm predicted success in heating the mixture t
 
 *Inputs:*
   - Micellar mixture composition​
-    - Rice bran oil micelles suspended in liquid hexane​ (7 wt%​ oil)
+    - Rice bran oil micelles suspended in liquid hexane​ (approx. 7 wt%​ oil)
   - Corrugation​
   - Dimensions​
   - Flow rate​
