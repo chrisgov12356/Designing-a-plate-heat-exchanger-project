@@ -5,9 +5,8 @@ In this work, we revisit a hand-calculated plate heat exchanger sizing for heati
 Initial model will attempt to confirm predicted success in heating the mixture to the target temperature using the previously-calculated heat exchanger parameters. Next step will include a sensitivity analysis which can be used to determine robustness of the heat exchanger design by modeling the outcome of the unit operation when certain input variables are changed (e.g. oil:hexane ration in input stream, adding or removing plates, changing flow rates).
 
 *Inputs:*
-  - Micellar composition​
-    - Oil / hexane​
-    - Oil chain length? Type? Properties?​
+  - Micellar mixture composition​
+    - Rice bran oil micelles suspended in liquid hexane​ (7 wt%​ oil)
   - Corrugation​
   - Dimensions​
   - Flow rate​
@@ -44,7 +43,6 @@ Locked-in parameters/assumptions:
   - For simplicity heat exchanger is assumed to be well-insulated, therefore no heat is lost to the surrounding environment
 ​​
 
-
 **Model #2**
 Sensitivity analysis to determine robustness of heat exchanger design.
 
@@ -60,6 +58,7 @@ Variable parameters/conditions:
   - Flow rate of oil/hexane stream through heat exchanger
   - Flow rate of hot water through heat exchanger
   - Number of plates used
+
 
 **Files Included in GitHub Package**
   - model.ipynb: this file is the main interactive Python notebook that contains the code we have been writing to generate and run the computational model for a plate heat exchanger design which would theoretically be used to pre-heat a mixture of rice bran oil and hexane before the stream enters a flash tank 
