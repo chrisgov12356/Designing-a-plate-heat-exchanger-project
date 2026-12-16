@@ -110,6 +110,16 @@ def test_variable_model_agrees_with_solve_bvp():
         assert abs(qv - qb) / qb < 0.03
 
 
+def test_hexane_vapour_pressure_reproduces_boiling_point():
+    """The Antoine equation used in the boiling check gives 1 atm at hexane's
+    normal boiling point (68.7 C), and the oil lowers the bubble pressure only
+    slightly (it is under 1 mol % of the miscella)."""
+    import properties
+    assert abs(properties.hexane_vapour_pressure(68.73) - 101325) / 101325 < 0.005
+    ratio = properties.miscella_bubble_pressure(70.0) / properties.hexane_vapour_pressure(70.0)
+    assert 0.99 < ratio < 1.0
+
+
 if __name__ == "__main__":
     for name, f in list(globals().items()):
         if name.startswith("test_"):
