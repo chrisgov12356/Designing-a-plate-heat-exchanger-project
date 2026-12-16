@@ -1,100 +1,165 @@
+# Plate Heat Exchanger Model: Heat Recovery in Solvent Oil Extraction
 
-Team Members -Chris, Christina and Ben
-# Designing-a-plate-heat-exchanger-project
-In this work, we revisit a hand-calculated plate heat exchanger sizing for heating up a miscella from 10℃ to 70℃. We will go a step further by doing a sensitivity analysis.
-Initial model will attempt to confirm predicted success in heating the mixture to the target temperature using the previously-calculated heat exchanger parameters. Next step will include a sensitivity analysis which can be used to determine robustness of the heat exchanger design by modeling the outcome of the unit operation when certain input variables are changed (e.g. oil:hexane ration in input stream, adding or removing plates, changing flow rates).
+**Team:** Chris Governor, Christina Pothier, Benjamin Uloh
 
-*Inputs:*
-  - Micellar mixture composition​
-    - Rice bran oil micelles suspended in liquid hexane​ (approx. 7 wt%​ oil)
-  - Corrugation​
-  - Dimensions​
-  - Flow rate​
-  - Input pressure​
-  - Metal properties
+A rating model for the gasketed plate heat exchanger in Chris's capstone plant design (wax and rice bran oil from rice husk, KNUST 2022, Ch. 9). The exchanger heats hexane–oil miscella from 10 °C to a 70 °C target using 90 °C hot water recovered from the plant's condensers, with at most 100 kPa pressure drop on each side.
 
-*Relevant Physics:*
-  - Diffusion​
-  - Heat capacity​
-  - Conduction​
-  - Convection​
-  - Fluid dynamics​
-  - Heat exchange correlations
+Given a design (plate count, passes, geometry) and the inlet streams, the model predicts the duty, both outlet temperatures, both pressure drops and the temperature along every channel. It does not assume outlet temperatures or an overall heat-transfer coefficient. It runs with constant properties (the capstone's values) or with temperature-dependent properties.
 
-*Outputs:*
-  - Temperatures​
-  - Flow rates​
-  - Phase separation​ (to be avoided; will enter flash tank in next step)​
-  - Pressure drop across heat exchanger​
-  - Pumping cost​
-  - Heating cost
+**Start here:** open `Frontend.ipynb`. It runs the whole project in order and explains each result.
 
+## How to run
 
-**Model #1**
-Confirming design of plate-and-frame heat exchanger.
+**Environment:** Python 3.10 or newer. Tested with Python 3.12–3.13, NumPy 2.5, SciPy 1.18, Matplotlib 3.11, SALib 1.6 and pandas 3.0.
 
-Locked-in parameters/assumptions:
-  - Oil content = 7 wt% in incoming stream
-  - Incoming stream starts at temperature of 10 degrees C
-  - Outgoing stream will reach 70 degrees C
-  - Heating fluid is water entering the heat exchanger at 90 degrees C
-  - Plate material will not be changed (we will define the plate material to be either Duplex 2205 or 316L SS)
-  - No phase change will occur (both oil and hexane remain liquid inside heat exchanger; subsequent step is a flash tank in which the hexane will vaporize)
-  - For simplicity heat exchanger is assumed to be well-insulated, therefore no heat is lost to the surrounding environment
-​​
+```bash
+git clone https://github.com/chrisgov12356/Designing-a-plate-heat-exchanger-project.git
+cd Designing-a-plate-heat-exchanger-project
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
 
-**Model #2**
-Sensitivity analysis to determine robustness of heat exchanger design.
+Then either:
 
-Locked-in parameters/assumptions:
-  - Plate material will not be changed (we will define the plate material to be either Duplex 2205 or 316L SS)
-  - No phase change will occur (both oil and hexane remain liquid inside heat exchanger; subsequent step is a flash tank in which the hexane will vaporize)
-  - For simplicity heat exchanger is assumed to be well-insulated, therefore no heat is lost to the surrounding environment
+```bash
+jupyter lab Frontend.ipynb         # summary notebook: Kernel > Restart Kernel and Run All Cells (about 1 min)
+python make_figures.py             # regenerate every figure and table in figures/ and results/ (about 8 min on 8 cores)
+```
 
-Variable parameters/conditions:
-  - Oil content in incoming stream (fluctuating > and < 7 wt%)
-  - Starting temperature of incoming stream
-  - Starting temperature of heating medium (hot water)
-  - Flow rate of oil/hexane stream through heat exchanger
-  - Flow rate of hot water through heat exchanger
-  - Number of plates used
-​​​
+or run the steps one at a time:
 
-=======
+```bash
+python test_model.py               # 10 verification checks (also works with pytest)
+python model.py                    # rate the capstone design; figures/temperature_profiles.png
+python capstone_check.py           # why the capstone accepted 13 plates; results/capstone_check.csv
+python design_search.py            # smallest designs (constant properties); figures/duty_vs_plates.png
+python design_search.py --scenarios  # also the margin study (about 2.5 min); results/scenarios.csv
+python phe_variable.py             # constant vs variable properties for the key designs
+python properties.py               # property tables used by the variable-property model
+python boiling_check.py            # pressure needed to keep the miscella liquid; results/boiling.csv
+python diagrams.py                 # explanatory diagrams (about 30 s); figures/diagrams_*.png
+python sensitivity.py              # local, Morris and Sobol sensitivity (about 3 min on 8 cores; --quick for a smoke test)
+```
 
+`Frontend.ipynb` loads the saved sensitivity and scenario results from `results/`; set `RUN_SENSITIVITY = True` or `RUN_SCENARIOS = True` in its first code cell to recompute them. `model.ipynb` is paired with `model.py` through Jupytext (`jupytext --sync model.ipynb`). Both notebooks use the standard Python 3 kernel.
 
-**Files Included in GitHub Package**
-  - model.ipynb: this file is the main interactive Python notebook that contains the code we have been writing to generate and run the computational model for a plate heat exchanger design which would theoretically be used to pre-heat a mixture of rice bran oil and hexane before the stream enters a flash tank 
-  - model.py: this file contains the straight Python code written for our model
-  - phe.py: this file defining the heat exchanger parameters; number of plates, space between each plate, plate material, number of passes, countercurrent flow, etc.
-  - test_model.py: contains the mathematical calculations that justify the sizing/parameters, energy draw, pressure drop across system for the heat exchanger design (from reference project paper)
-  - design_search.py: this file will be used to compute alternative design specs using different input data and design criteria
-  - Viscosity Estimation.ipynb: modeling rice bran oil viscosity and extrapolating to predict it at higher temps as well as comparing against viscosity data for similar vegetable oils that were measured across a broader temp range which spans over the temps we needed rice bran oil viscosity data for
-​​​ Complete Use of AI section 
-The concept and design was by the team members including the properties and the type of modeling  while Claude AI was used in helping calculate and structure the model
+## Files
 
-=======
+| File | Contents | Owner |
+|---|---|---|
+| `Frontend.ipynb` | Summary notebook: every result in order, with explanations and diagrams | Ben |
+| `inputs.py` | Capstone stream properties, plate geometry and design limits | Christina |
+| `Viscosity Estimation.ipynb` | Arrhenius fit to measured rice bran oil viscosities (Fasina et al. 2006) | Christina |
+| `Density Change by Temperature.ipynb` | Density of 7 wt% miscella from measured data (Magne et al. 1953) | Christina |
+| `properties.py` | Temperature-dependent properties of water and 7 wt% miscella; hexane vapour pressure | Ben, data from Christina |
+| `phe.py` | Correlations, channel layout, ε–NTU and distributed rating models | Chris |
+| `phe_variable.py` | Distributed model with temperature-dependent properties; `solve_bvp` cross-check | Ben |
+| `model.py` / `model.ipynb` | Rates the capstone design and plots the channel temperatures | Chris |
+| `capstone_check.py` | Reconciles the model with the capstone hand calculation | Chris |
+| `design_search.py` | Fewest plates per pass arrangement meeting both limits; margin scenarios | Ben |
+| `boiling_check.py` | Hottest miscella-side surface and the pressure that keeps the miscella liquid | Chris |
+| `sensitivity.py` | Local, Morris and Sobol sensitivity to the uncertain inputs | Ben |
+| `diagrams.py` | Plate stack, temperature and heat-flux maps, pressure drop, design map, property effects | Ben |
+| `test_model.py` | Verification checks | Ben |
+| `make_figures.py` | Runs every step above and regenerates all figures and tables | Chris |
+| `figures/`, `results/` | Saved figures and tables from the full runs | |
 
-## Ben's contribution
+Ben's design-search branch (`ben/design-search-sensitivity`) has been merged; its fixes now live in `phe.py` and `design_search.py`.
 
-**Benjamin Uloh — design search, verification and sensitivity analysis**
+**Verification checks** (`test_model.py`, all passing): energy balance closes; grid convergence; agreement with the ε–NTU counterflow solution (single pass, within 3 %); duty rises with plate count; pressure drop uses each pass's own channel count; the design search returns the smallest feasible design and keeps searching past pressure failures; the variable-property model reduces exactly to the constant-property one; the variable-property enthalpy balance closes and is grid-converged; the variable-property model agrees with an independent `solve_bvp` counterflow solution (1.9 % at 13 plates, 0.3 % at 111); and the hexane Antoine equation reproduces the normal boiling point.
 
-My responsibility is to find the smallest plate count and pass arrangement that reaches a miscella outlet temperature of at least 70 °C while keeping the pressure drop on each side at or below 100 kPa. I also maintain the command-line workflow, produce result figures, and use local sensitivities, Morris screening and Sobol indices to identify the inputs that most affect performance.
+## Model assumptions
 
-### Approach and uncertainty
+- Steady state; the exchanger is well insulated (no heat loss to the surroundings).
+- Equal flow in every channel of a pass; streams mix fully between passes.
+- Film coefficients from Nu = 0.26 Re^0.65 Pr^0.4 and friction from j_f = 0.6 Re^−0.3 (Sinnott 2005, as in the capstone). U includes both films, both fouling resistances and the plate wall.
+- **No phase change, provided the miscella side is pressurised.** Hexane boils at 68.7 °C at 1 atm, below the 70 °C target. `boiling_check.py` gives the pressure needed (see results).
+- Equal numbers of passes on both sides (other layouts run but are not verified).
 
-I will first use the constant-property model to rate the capstone's 13-plate unit, then enumerate candidate designs and accept a design only when both the thermal and hydraulic constraints pass. Verification covers energy conservation, grid refinement, approximate agreement with the counterflow effectiveness–NTU solution, and pressure losses calculated from each pass's actual channel count. The design search must continue after a thermally sufficient design fails the pressure-drop limit.
+## Property data: one basis
 
-The initial sensitivity scenarios are hot-water inlet temperature of 85–95 °C, hot-water flow within ±15% of nominal, and plate gap of 2–5 mm, from section 5 of Chris's proposal. Additional provisional scenarios are a Nusselt coefficient multiplier of 0.8–1.2, Reynolds exponent of 0.60–0.70, fouling resistance from zero to twice each capstone nominal value, and miscella viscosity within ±30% of the capstone value of 0.00051 Pa s. These are exploration ranges, not measured confidence intervals; I will revise them using Christina's property data and uncertainty table before drawing final sensitivity conclusions.
+- **Constant-property model** (`inputs.py`): the capstone's values (Tables 9.1–9.2), e.g. miscella density 660 kg/m³ and viscosity 0.51 mPa s. These are kept on purpose, because this model reproduces the capstone calculation it is checking.
+- **Temperature-dependent model** (`properties.py`): miscella of **7 wt% rice bran oil in hexane**, the plant mass-balance figure, using the team's data:
+  - density from Christina's fit to the measured data of Magne, Durr & Skau (1953), interpolated to 7 wt% (706 kg/m³ at 10 °C; extrapolated above 40 °C);
+  - rice bran oil viscosity from Christina's Arrhenius fit to Fasina et al. (2006);
+  - **pure oil → miscella viscosity:** log-mixing rule on mass fraction, ln μ = (1 − w) ln μ_hexane + w ln μ_oil. This step is **assumed**: no measured miscella viscosity is available. It gives 0.37 mPa s at 40 °C;
+  - hexane viscosity, heat capacity and conductivity from the Anton Paar table and the NIST WebBook; oil heat capacity and conductivity are typical vegetable-oil values (assumed);
+  - hexane vapour pressure from the NIST WebBook Antoine constants (Williamham, Taylor et al. 1945).
 
-The [design-search and preliminary sensitivity branch](https://github.com/chrisgov12356/Designing-a-plate-heat-exchanger-project/tree/ben/design-search-sensitivity/ben_solution) contains a self-contained implementation, seven verification checks, result figures and a report section. It uses constant properties and provisional uncertainty ranges; it still needs team review and integration with the variable-property model. My review responsibility is Chris's model code; Christina reviews my work.
+An earlier version calibrated the oil fraction to 13.7 % to match the capstone's viscosity. Switching to 7 wt% left the 3-pass minimum (51 plates) and the recommendation (85 plates) unchanged.
 
-### References supporting my work
+## Current results
 
-- **Governor (2022), Design of Plate Heat Exchanger, chapter 9 of the KNUST capstone report:** stream properties, geometry, and hand calculations for the initial rating comparison.
-- **Gut and Pinto (2003), Modeling of plate heat exchangers with generalized configurations:** channel/pass modeling framework for comparing configurations. [DOI](https://doi.org/10.1016/S0017-9310(03)00040-1).
-- **Herman and Usher (2017), SALib: An open-source Python library for Sensitivity Analysis:** Morris and Sobol implementations for the sensitivity workflow. [Paper](https://joss.theoj.org/papers/10.21105/joss.00097).
+**Capstone design.** The 13-plate, 1:1-pass unit delivers 744 kW, 64 % of the required 1163 kW, so the miscella leaves at 48 °C instead of 70 °C.
 
-### Use of AI for Ben's contribution
+**Why the capstone accepted it** (`capstone_check.py`). The duty needs UA ≈ 63 kW/K. At the U the correlations give (about 2300 W/m² K), that is about 27 m², or roughly 39 plates; 13 plates have 8.25 m². To work, 13 plates would need U ≈ 6500–7600 W/m² K. Neither difference we found in the hand calculation explains this: the omitted wall resistance changes U by 10 %, and counting the port loss per plate instead of per pass adds 14 kPa to the pressure drop.
 
-Codex assisted with the search and pass-pressure-loss corrections, sensitivity scripts, numerical execution, figures and this README contribution. The executed checks include energy conservation, grid convergence, approximate effectiveness–NTU agreement, increasing duty with plate count, pass-loss summation, isothermal equilibrium, and continued search after a pressure failure. These checks establish numerical consistency, not experimental validation; the assumptions, ranges and interpretations require my review before submission.
+**Smallest designs meeting both limits** (70 °C outlet, ΔP ≤ 100 kPa per side, 3 mm gap):
+
+| Passes | Constant properties | Temperature-dependent | ΔP cold, temperature-dependent (kPa) |
+|---|---|---|---|
+| 1 | 111 plates | 129 plates | 1.9 |
+| 2 | 59 plates | 67 plates | 18.3 |
+| 3 | 49 plates | **51 plates** | 80.5 |
+
+With constant properties, 3 passes and 45 plates reaches 70 °C but exceeds the pressure limit (112 kPa). With temperature-dependent properties the duty changes by under 1 %, but the outlet is about 1 °C cooler, because the miscella heat capacity rises with temperature.
+
+**Margin study** (temperature-dependent properties, fewest plates for 3 passes; 2 passes in brackets):
+
+| Scenario | 3 passes (2 passes) |
+|---|---|
+| Nominal | 51 (67) |
+| Fouling 2× | 71 (89) |
+| Nu correlation −20 % | 65 (91) |
+| Fouling 2× and Nu −20 % | **85** (115) |
+| Hot water at 85 °C | 93 (133) |
+| Hot-water flow −15 % | 169 (none up to 241) |
+| 85 °C, −15 % flow, fouling 2×, Nu −20 % | impossible: the hot water can supply at most 1171 kW, against 1191 kW needed |
+
+**Sensitivity** (constant properties; only uncertain inputs are varied, with the ranges and their basis in `results/sensitivity_ranges.csv`). Plate gap is a design choice, so it is covered by the design search and the design map instead. The outlet temperature depends mainly on hot-water flow (Sobol ST 0.44–0.53) and hot-water inlet temperature (0.35–0.37), then cold-side fouling and the Nu multiplier. The cold-side pressure drop depends on the friction factor (0.83) and the miscella viscosity (0.17). Inputs act almost independently. The share of the input ranges meeting both limits is 35 % for the 49-plate design, 48 % for the 59-plate design and 86 % for the recommended 85-plate design, whose remaining failures are all hot-water shortfalls.
+
+**Boiling** (`boiling_check.py`). The hottest miscella-side surface of the recommended design reaches about 86 °C when the plates are clean. The miscella outlet must therefore be held at **at least about 170 kPa absolute**, and the inlet at about 200 kPa absolute. At atmospheric pressure the miscella would boil inside the exchanger.
+
+**Recommendation.** A 3-pass unit with about 85 plates (3 mm gap). It heats the miscella to 73.4 °C at nominal conditions, and still reaches 70.1 °C with doubled fouling and a 20 % weaker heat-transfer correlation, at a cold-side ΔP of about 35 kPa. Two operating requirements come with it: hold the hot-water supply at or above nominal (90 °C, 4.4 kg/s), because shortfalls there cannot be covered by more plates; and keep the miscella side above about 170 kPa absolute.
+
+## Limitations and open questions
+
+1. **Property data.** The miscella viscosity comes from an assumed mixing rule, oil heat capacity and conductivity are typical values, and the density fit is extrapolated above 40 °C. The outlet temperature depends on the miscella heat capacity, so measured data at 7 wt% would be the most useful improvement.
+2. **Sensitivity ranges are exploration ranges,** not measured uncertainties, and the sensitivity study uses constant properties.
+3. **Correlation choice.** The capstone correlations ignore the chevron angle, which the capstone did not specify. A chevron-angle correlation (Kumar 1984; Martin 1996) would be better.
+4. **Port pressure loss** is multiplied by the number of passes; the capstone multiplied it by the number of plates. We read Sinnott as meaning passes.
+5. **Capstone reconciliation.** The check shows the 13-plate design needed about three times the U the correlations give, but the exact step in the hand calculation where that U came from still has to be traced in Chapter 9.
+6. **Not modelled:** fouling that grows with time (cleaning interval), flow maldistribution between channels, and the wall-temperature viscosity correction.
+
+## References
+
+- Fasina, O. O., Hallman, H., Craig-Schmidt, M., Clements, C. (2006). Predicting temperature-dependence viscosity of vegetable oils from fatty acid composition. *JAOCS* 83. https://doi.org/10.1007/s11746-006-5044-8
+- Governor, C. (2022). *Design of Plate Heat Exchanger*, Chapter 9 of the capstone design report. KNUST.
+- Gut, J. A. W., Pinto, J. M. (2003). Modeling of plate heat exchangers with generalized configurations. *Int. J. Heat Mass Transfer* 46, 2571–2585. https://doi.org/10.1016/S0017-9310(03)00040-1
+- Herman, J., Usher, W. (2017). SALib: An open-source Python library for sensitivity analysis. *JOSS* 2(9), 97. https://doi.org/10.21105/joss.00097
+- Magne, F. C., Durr, R. L., Skau, E. L. (1953). Density-composition-temperature data for rice bran oil–commercial hexane miscellas. *JAOCS* 30, 8–9. https://doi.org/10.1007/BF02639910
+- NIST Chemistry WebBook, n-hexane (Antoine parameters and liquid heat capacity). https://webbook.nist.gov/cgi/cbook.cgi?ID=C110543
+- Sinnott, R. K. (2005). *Coulson and Richardson's Chemical Engineering, Vol. 6: Chemical Engineering Design*, 4th ed. Elsevier.
+
+## Use of AI
+
+### Tools
+
+- **Claude (Anthropic)**, through claude.ai, in Chris's and Ben's conversations.
+- **Codex (OpenAI)**, in Ben's work on the `ben/design-search-sensitivity` branch.
+
+### What they were used for
+
+- **First version of the model.** Claude wrote `inputs.py`, `phe.py`, `model.py`, `design_search.py` and `test_model.py` from the properties and parameters in Chris's capstone report.
+- **Bug fixes.** Codex, and then Claude, found and fixed the early stop in the design search and the first-pass channel count in the pressure drop.
+- **Later code.** Claude wrote `properties.py`, `phe_variable.py`, `sensitivity.py`, `diagrams.py`, the margin study, `capstone_check.py`, `boiling_check.py`, `make_figures.py`, the extra verification tests and `Frontend.ipynb`.
+- **Revisions after the pre-report feedback.** Claude merged Ben's branch, moved the property model onto Christina's 7 wt% data, removed plate gap from the sensitivity study, added the boiling check and the capstone reconciliation, and reran everything.
+- **Writing.** Claude helped draft the proposal, the work allocation, this README and the report.
+
+### How we checked the AI's work
+
+- **Automated checks.** The 10 tests in `test_model.py` compare the model with analytical solutions (ε–NTU, `solve_bvp`) and check conservation, grid convergence and the search logic.
+- **Capstone numbers.** The model reproduces the capstone's stream data (Tables 9.1–9.2), and `capstone_check.py` compares it with the hand calculation.
+- **Property data.** Values were checked against the cited sources: NIST, Anton Paar, Fasina et al. and Magne et al.
+- **Our own checks.** _[Each team member: in your own words, what you checked by hand, changed or decided, and what you can explain in class.]_
