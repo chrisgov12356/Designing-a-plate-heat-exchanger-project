@@ -18,11 +18,19 @@ from scipy.sparse.linalg import spsolve
 from inputs import Stream, Design, HOT, COLD
 
 
+RE_REF = 4000.0  # anchor Re for exponent changes (mid-range of candidate designs)
+
+
 def film_coefficient(s: Stream, d: Design, n_channels_per_pass: float):
-    """Channel velocity, Reynolds number and film coefficient h (W/m2K)."""
+    """Channel velocity, Reynolds number and film coefficient h (W/m2K).
+
+    Nu = nu_mult * 0.26 Re_ref^0.65 (Re / Re_ref)^re_exp Pr^0.4. Varying
+    re_exp changes the slope about Re_ref rather than the overall level (which
+    nu_mult covers). With the defaults this is exactly 0.26 Re^0.65 Pr^0.4.
+    """
     u = s.m / (s.rho * d.A_c * n_channels_per_pass)
     Re = s.rho * u * d.D_e / s.mu
-    Nu = 0.26 * Re**0.65 * s.Pr**0.4
+    Nu = d.nu_mult * 0.26 * RE_REF**0.65 * (Re / RE_REF)**d.re_exp * s.Pr**0.4
     return u, Re, Nu * s.k / d.D_e
 
 
@@ -30,12 +38,21 @@ def overall_U(h_h, h_c, d: Design):
     return 1.0 / (1 / h_h + 1 / h_c + d.R_f_h + d.R_f_c + d.t / d.k_w)
 
 
-def pressure_drop(s: Stream, d: Design, passes: int, n_channels_per_pass):
-    u, Re, _ = film_coefficient(s, d, n_channels_per_pass)
-    jf = 0.6 * Re**-0.3
-    dp_channel = 8 * jf * (d.L * passes / d.D_e) * s.rho * u**2 / 2
+def pressure_drop(s: Stream, d: Design, channels_per_pass):
+    """Pressure drop (Pa) over all passes in series.
+
+    channels_per_pass lists the channel count of each pass. Passes can differ
+    by one channel when the channels do not split evenly, so the channel
+    friction is summed pass by pass at each pass's own velocity. For equal
+    passes this equals 8 j_f (L N_pass / D_e) rho u^2 / 2.
+    """
+    dp_channel = 0.0
+    for n in channels_per_pass:
+        u, Re, _ = film_coefficient(s, d, n)
+        jf = 0.6 * Re**-0.3
+        dp_channel += 8 * jf * (d.L / d.D_e) * s.rho * u**2 / 2
     u_port = s.m / (s.rho * np.pi * d.d_port**2 / 4)
-    dp_port = 1.3 * (s.rho * u_port**2 / 2) * passes
+    dp_port = 1.3 * (s.rho * u_port**2 / 2) * len(channels_per_pass)
     return dp_channel + dp_port
 
 def channel_layout(d: Design):
@@ -143,13 +160,13 @@ def rate_distributed(d: Design, hot=HOT, cold=COLD, M=40):
     T_c_out, T_h_out = mixed_outlet("c"), mixed_outlet("h")
     Q_c = cold.C * (T_c_out - cold.T_in)
     Q_h = hot.C * (hot.T_in - T_h_out)
-    n_h = len(members[("h", 0)])
-    n_c = len(members[("c", 0)])
+    counts = {s: [len(members[(s, p)]) for p in range(P[s])] for s in "hc"}
     return dict(Q=Q_c, balance_error=abs(Q_c - Q_h) / Q_c,
                 T_c_out=T_c_out, T_h_out=T_h_out, T=T, kind=kind,
                 x=np.linspace(0, d.L, N),
-                dP_h=pressure_drop(hot, d, d.passes_h, n_h),
-                dP_c=pressure_drop(cold, d, d.passes_c, n_c))
+                channels_per_pass=counts,
+                dP_h=pressure_drop(hot, d, counts["h"]),
+                dP_c=pressure_drop(cold, d, counts["c"]))
 
 
 def sorted_h(h_ch, j, i, kind):

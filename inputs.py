@@ -43,6 +43,10 @@ class Design:
     R_f_h: float = 1 / 30000  # fouling resistance, process water, m^2 K/W
     R_f_c: float = 1 / 10000  # fouling resistance, light organic, m^2 K/W
     d_port: float = 0.100     # port diameter, m
+    # Correlation uncertainty knobs (sensitivity analysis only; defaults give
+    # the capstone correlation Nu = 0.26 Re^0.65 Pr^0.4 exactly; see phe.py)
+    nu_mult: float = 1.0      # multiplier on Nu
+    re_exp: float = 0.65      # Reynolds exponent in Nu
 
     @property
     def D_e(self):
