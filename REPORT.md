@@ -238,7 +238,7 @@ Clean plates give the highest surface temperatures, because U is higher. For the
 
 ## 5. Discussion
 
-The capstone design is undersized because 13 plates give too little area: at the U the correlations give, the duty needs about 27 m², and the 13-plate design would need about three times that U (Section 4.2). The model also shows two corrections to the capstone hand calculation (the wall resistance and the port-loss factor). Neither changes that conclusion.
+The capstone design is undersized because 13 plates give too little area: at the U the correlations give, the duty needs about 27 m², and the 13-plate design would need about three times that U. The model also shows two corrections to the capstone hand calculation (the wall resistance and the port-loss factor). Neither changes that conclusion.
 
 The design question is a trade-off between plate count and pressure drop, set by the number of passes. The 3-pass layout is the most compact in every scenario, and the 100 kPa limit is what stops the search from moving to 4 or more passes. The 3-pass minimum design is a poor final choice, though: it sits on both constraint boundaries at once (Figure 3), so any small adverse change in fouling, the correlations or the hot-water supply violates a limit.
 
@@ -273,14 +273,12 @@ The sensitivity and margin studies point the same way. The exchanger itself can 
 - NIST Chemistry WebBook, n-hexane: Antoine equation parameters (from Williamham, Taylor et al. 1945) and liquid heat capacity. https://webbook.nist.gov/cgi/cbook.cgi?ID=C110543
 - Sinnott, R. K. (2005). *Coulson and Richardson's Chemical Engineering, Volume 6: Chemical Engineering Design*, 4th ed. Elsevier.
 - Anton Paar. Viscosity of hexane (table of dynamic viscosity against temperature). https://wiki.anton-paar.com/en/hexane/
-- _[To add if used: Kumar (1984) and Martin (1996) chevron-plate correlations.]_
 
 ## Contributions and use of AI
 
-_[Each team member: state your contribution in your own words.]_
 
 - **Ben:** design search, verification and sensitivity analysis, as allocated in the proposal. _[Ben to complete.]_
-- **Chris:** _[to complete]_
+- **Chris:** I set the project's question and concept: re-rating the plate heat exchanger from my capstone plant design and asking whether its 13-plate design would actually reach 70 °C within the pressure-drop limit. I supplied the design basis from my capstone report (stream data, plate geometry, correlations and fouling factors), chose the channel-by-channel modelling approach, and decided which questions the model should answer: rating the capstone unit, finding the smallest feasible design, and testing its margins. I used Claude (Anthropic) to write the first version of the model code (inputs.py, phe.py, model.py, design_search.py, test_model.py) from those inputs, and later to add the boiling check and the capstone reconciliation and to restructure the repository after the pre-report feedback. I debugged the model by running it locally, comparing its results with my capstone hand calculation, and following up where they disagreed. I also maintained the repository and presented the model and its findings in class.
 - **Cristina:** _[to complete]_
 
-**Use of AI.** _[Team to complete in your own words. The README's "Use of AI" section lists which tools we used (Claude, Codex), what each did, and how we checked the results.]_
+**Use of AI.** We used Claude (Anthropic) and Codex (OpenAI). Claude wrote most of the code from the design basis in Chris's capstone report, including the model, design search, sensitivity analysis, property model and summary notebook. It also helped draft the README and this report. Codex and Claude found and fixed two errors in the design search. The project question, design basis, property data and modelling decisions were ours. We checked the AI's work with ten automated tests against analytical solutions, by comparing results with the capstone hand calculation, and by checking property data against the cited sources
