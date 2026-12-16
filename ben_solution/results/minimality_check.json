@@ -1,0 +1,12 @@
+{
+  "scope": "all integer plate counts 3..49 and every equal-pass count with nonempty passes",
+  "feasible": [
+    {
+      "plates": 49,
+      "passes": 3,
+      "T_c_out": 70.88816216003679,
+      "dP_h": 21438.488157760195,
+      "dP_c": 96127.41554204185
+    }
+  ]
+}

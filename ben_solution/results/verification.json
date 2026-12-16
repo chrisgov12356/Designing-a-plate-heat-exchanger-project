@@ -1,0 +1,8 @@
+{
+  "passed": [
+    "test_agrees_with_epsilon_ntu",
+    "test_energy_balance_closes",
+    "test_grid_convergence",
+    "test_more_plates_more_duty"
+  ]
+}
