@@ -3,8 +3,10 @@ inputs.py
 Stream properties, plate geometry and design limits for the plate heat
 exchanger, taken from the capstone design (Governor, KNUST 2022, Ch. 9).
 
-Properties are constant over the temperature range, as in the capstone.
-Next version: replace these with temperature-dependent props(T, w_oil).
+Properties are constant over the temperature range and equal to the
+capstone's values. They are kept on purpose: the constant-property model
+reproduces the capstone calculation it is checking. The temperature-dependent
+properties, on the team's own 7 wt% oil data, are in properties.py.
 """
 from dataclasses import dataclass
 
@@ -44,9 +46,11 @@ class Design:
     R_f_c: float = 1 / 10000  # fouling resistance, light organic, m^2 K/W
     d_port: float = 0.100     # port diameter, m
     # Correlation uncertainty knobs (sensitivity analysis only; defaults give
-    # the capstone correlation Nu = 0.26 Re^0.65 Pr^0.4 exactly; see phe.py)
+    # the capstone correlations Nu = 0.26 Re^0.65 Pr^0.4 and j_f = 0.6 Re^-0.3
+    # exactly; see phe.py)
     nu_mult: float = 1.0      # multiplier on Nu
     re_exp: float = 0.65      # Reynolds exponent in Nu
+    jf_mult: float = 1.0      # multiplier on the friction factor j_f
 
     @property
     def D_e(self):

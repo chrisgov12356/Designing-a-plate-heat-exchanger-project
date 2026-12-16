@@ -1,49 +1,59 @@
 """
 properties.py
-Temperature-dependent properties for the variable-property model.
+Temperature-dependent properties for the variable-property model, and the
+hexane vapour pressure used for the boiling check.
 
-Each function takes temperature T (deg C, float or array) and returns a dict
-with rho (kg/m3), cp (J/kg K), mu (Pa s) and k (W/m K).
+Each property function takes temperature T (deg C, float or array) and returns
+a dict with rho (kg/m3), cp (J/kg K), mu (Pa s) and k (W/m K).
 
-PROVISIONAL DATA. Water uses standard correlations. The miscella values are
-approximate literature values plus a mixing rule, calibrated to the
-capstone's viscosity; they are a placeholder until the team's property data
-and uncertainty table replace them. Sources and assumptions:
+One property basis is used throughout: miscella of 7 wt% rice bran oil in
+hexane, the plant's mass-balance figure. Where the team has its own data
+(Christina's notebooks), those data are used. The constant-property model in
+inputs.py keeps the capstone's values (Tables 9.1-9.2) on purpose, so that it
+reproduces the capstone calculation it is checking.
 
-  Water
-    mu   Vogel form, mu = 2.414e-5 * 10^(247.8 / (T_K - 140))  (gives 1.00 mPa s at 20 C)
+  Water (standard correlations)
+    mu   Vogel form, mu = 2.414e-5 * 10^(247.8 / (T_K - 140))  (1.00 mPa s at 20 C)
     rho  Thiesen et al. (1900) fit, as tabulated in Perry's
     k    quadratic fit to IAPWS values, 0.598 at 20 C, 0.670 at 80 C
     cp   4180 J/kg K (varies < 1 % over 10-90 C)
 
   n-Hexane
     mu   Andrade fit through 0.300 mPa s at 25 C and 0.235 at 50 C (Anton Paar
-         viscosity table); gives 0.40 at 0 C, matching the 0.401 tabulated on
-         Wikipedia's hexane data page
-    rho  654.8 kg/m3 at 25 C, -0.93 kg/m3 per K
+         viscosity table); gives 0.40 at 0 C
     cp   2270 J/kg K at 25 C (NIST WebBook liquid Cp 195.6 J/mol K), +4.5 per K
     k    0.120 W/m K at 25 C, -0.00035 per K
+    p_sat  Antoine equation, NIST WebBook (Williamham, Taylor et al. 1945):
+         log10(P/bar) = 4.00266 - 1171.53 / (T_K - 48.784), fitted 286-343 K;
+         extrapolated above 69.5 C (agrees within 1 % with Lange's mmHg
+         constants, which extend to 92 C)
 
   Rice bran oil
-    mu   39.8 mPa s at 38 C (rheology study of vegetable oils), Arrhenius
-         temperature dependence with B = Ea/R = 3300 K (Ea about 27 kJ/mol,
-         typical of vegetable oils; ASSUMED)
-    rho  916 kg/m3 at 25 C, -0.65 per K;  cp 1900 + 2.5 T;  k 0.170 - 0.0002 T
-         (typical vegetable-oil values; ASSUMED)
+    mu   Arrhenius fit to measured viscosities at 26, 38 and 50 C (Fasina et
+         al. 2006, Table 2), from Viscosity Estimation.ipynb:
+         mu [mPa s] = 0.00241194 exp(3023.52 / T_K); extrapolated outside 26-50 C
+    cp   1900 + 2.5 T;  k 0.170 - 0.0002 T  (typical vegetable-oil values; ASSUMED)
+    M    880 g/mol (typical triglyceride; ASSUMED; only used for vapour pressure)
 
-  Miscella (hexane + oil, oil mass fraction w)
-    mu   log-mixing rule on mass fraction, ln mu = (1-w) ln mu_hex + w ln mu_oil
-    rho  ideal mixing of specific volumes; cp and k mass-weighted
-    w    calibrated so mu_mix(40 C) equals the capstone's 0.51 mPa s (40 C is the
-         mean of the 10 C inlet and 70 C target). The resulting density, cp and k
-         agree with the capstone's constant values to within about 4 %.
+  Miscella, 7 wt% oil (W_OIL)
+    rho  linear fit to Magne, Durr & Skau (1953) rice bran oil-commercial hexane
+         densities at 10, 25 and 40 C, interpolated to 7 wt%, from
+         Density Change by Temperature.ipynb: rho = 714.50 - 0.8408 T;
+         extrapolated above 40 C
+    mu   from pure hexane and pure oil by the log-mixing (Arrhenius/Kendall)
+         rule on mass fraction, ln mu = (1-w) ln mu_hex + w ln mu_oil.
+         ASSUMED: no measured miscella viscosity is available. It gives
+         0.37 mPa s at 40 C, below the capstone's 0.51; the sensitivity study
+         shows viscosity barely affects the results.
+    cp, k  mass-weighted from hexane and oil
+    p_bubble  Raoult's law with the oil non-volatile: x_hexane p_sat,hexane
 """
 import numpy as np
 from scipy.optimize import brentq
 
-from inputs import COLD
-
-T_REF_MISCELLA = 40.0   # deg C, calibration temperature for the oil fraction
+W_OIL = 0.07         # oil mass fraction in the miscella (plant mass balance)
+M_HEXANE = 86.18     # g/mol
+M_OIL = 880.0        # g/mol, typical triglyceride (assumed)
 
 
 def water(T):
@@ -75,32 +85,44 @@ def rice_bran_oil(T):
     return dict(
         rho=916.0 - 0.65 * (T - 25),
         cp=1900.0 + 2.5 * T,
-        mu=39.8e-3 * np.exp(3300.0 * (1 / TK - 1 / 311.15)),
+        mu=0.00241194433e-3 * np.exp(3023.516883 / TK),
         k=0.170 - 0.0002 * T,
     )
 
 
 def miscella_mix(T, w):
-    """Hexane-oil miscella with oil mass fraction w."""
+    """Hexane-oil miscella with oil mass fraction w. Density is the measured
+    7 wt% fit, so it is valid only for w = W_OIL."""
+    T = np.asarray(T, dtype=float)
     h, o = hexane(T), rice_bran_oil(T)
     return dict(
-        rho=1 / ((1 - w) / h["rho"] + w / o["rho"]),
+        rho=714.497858 - 0.840803 * T,
         cp=(1 - w) * h["cp"] + w * o["cp"],
         mu=np.exp((1 - w) * np.log(h["mu"]) + w * np.log(o["mu"])),
         k=(1 - w) * h["k"] + w * o["k"],
     )
 
 
-def calibrate_oil_fraction(mu_target=COLD.mu, T_ref=T_REF_MISCELLA):
-    """Oil mass fraction that gives mu_target at T_ref."""
-    return brentq(lambda w: miscella_mix(T_ref, w)["mu"] - mu_target, 0.0, 0.9)
-
-
-W_OIL = calibrate_oil_fraction()
-
-
 def miscella(T):
     return miscella_mix(T, W_OIL)
+
+
+def hexane_vapour_pressure(T):
+    """Vapour pressure of n-hexane (Pa), Antoine equation (NIST WebBook)."""
+    TK = np.asarray(T, dtype=float) + 273.15
+    return 1e5 * 10 ** (4.00266 - 1171.53 / (TK - 48.784))
+
+
+def hexane_mole_fraction(w=W_OIL):
+    """Mole fraction of hexane in the miscella."""
+    n_hex, n_oil = (1 - w) / M_HEXANE, w / M_OIL
+    return n_hex / (n_hex + n_oil)
+
+
+def miscella_bubble_pressure(T, w=W_OIL):
+    """Pressure (Pa) below which the miscella starts to boil at T: Raoult's
+    law, with the oil treated as non-volatile."""
+    return hexane_mole_fraction(w) * hexane_vapour_pressure(T)
 
 
 def constant(stream):
@@ -113,7 +135,7 @@ def constant(stream):
 
 
 if __name__ == "__main__":
-    print(f"Calibrated oil mass fraction: {W_OIL:.3f}")
+    print(f"Oil mass fraction: {W_OIL:.3f} (hexane mole fraction {hexane_mole_fraction():.4f})")
     print(f"{'T (C)':>6} | {'miscella mu (mPa s)':>20} {'rho':>6} {'cp':>6} {'k':>6} | "
           f"{'water mu (mPa s)':>17} {'rho':>6} {'k':>6}")
     for T in (10, 25, 40, 55, 70, 90):

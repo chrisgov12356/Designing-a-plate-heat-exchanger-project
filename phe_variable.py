@@ -63,7 +63,7 @@ def pressure_drop_var(props, m_stream, d: Design, pass_T, counts):
         p = props(Tp)
         u = m_stream / (p["rho"] * d.A_c * n)
         Re = p["rho"] * u * d.D_e / p["mu"]
-        dp += 8 * 0.6 * Re**-0.3 * (d.L / d.D_e) * p["rho"] * u**2 / 2
+        dp += 8 * d.jf_mult * 0.6 * Re**-0.3 * (d.L / d.D_e) * p["rho"] * u**2 / 2
         u_port = m_stream / (p["rho"] * np.pi * d.d_port**2 / 4)
         dp += 1.3 * p["rho"] * u_port**2 / 2
     return float(dp)
@@ -196,7 +196,7 @@ def rate_bvp_single_pass(d: Design, hot=HOT, cold=COLD, hot_props=properties.wat
 
 if __name__ == "__main__":
     from phe import rate_distributed
-    print(f"Oil mass fraction (calibrated): {properties.W_OIL:.3f}\n")
+    print(f"Oil mass fraction: {properties.W_OIL:.3f}\n")
     print(f"{'design':<22}{'model':<10}{'duty kW':>9}{'misc out C':>12}{'dP hot':>9}{'dP cold':>9}{'iter':>6}")
     for n, P in ((13, 1), (59, 2), (49, 3)):
         d = Design(n_plates=n, passes_h=P, passes_c=P)
