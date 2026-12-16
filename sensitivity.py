@@ -7,17 +7,26 @@ Outputs studied: miscella outlet temperature T_c_out (thermal constraint,
 >= 70 C) and cold-side pressure drop dP_c (hydraulic constraint, <= 100 kPa,
 the binding side). Hot-side dP is computed and reported in the tables.
 
-The ranges below are PROVISIONAL exploration ranges, not measured confidence
-intervals: hot-water inlet T, hot flow and plate gap from section 5 of the
-proposal; the rest are placeholders until the property data and uncertainty
-table are in. Samples are uniform over each range, so the "feasible fraction"
-is the share of this box that meets both limits, not a probability.
+Only UNCERTAIN inputs are varied. Design choices (plate count, passes, plate
+gap) are fixed for each design studied and explored with the design search
+(design_search.py) and the design map (diagrams.py) instead. Varying the
+plate gap here would make it "explain" the pressure drop almost by
+construction.
 
-Run:  py sensitivity.py              full run (Sobol N=1024, ~2-3 min on 8 cores)
-      py sensitivity.py --quick      smoke test (Sobol N=64)
+Each range has its basis in PARAMS (column "basis", also saved to
+results/sensitivity_ranges.csv). Most are ASSUMED exploration ranges, not
+measured confidence intervals. Samples are uniform over each range, so the
+"feasible fraction" is the share of this box that meets both limits, not a
+probability. The study uses the constant-property model, which is several
+times faster; temperature-dependent properties shift the outlet by about
+1 C (see phe_variable.py) but do not change which inputs matter.
+
+Run:  python sensitivity.py              full run (Sobol N=1024, ~3 min on 8 cores)
+      python sensitivity.py --quick      smoke test (Sobol N=64)
 """
 import argparse
 import csv
+import os
 import time
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, replace
@@ -44,17 +53,29 @@ class Param:
     lo: float
     hi: float
     nominal: float
+    basis: str
 
 
 PARAMS = [
-    Param("T_h_in", "hot-water inlet T (C)", 85.0, 95.0, HOT.T_in),
-    Param("m_h", "hot-water flow (kg/s)", 0.85 * HOT.m, 1.15 * HOT.m, HOT.m),
-    Param("b", "plate gap (mm)", 2e-3, 5e-3, BASE.b),
-    Param("nu_mult", "Nu multiplier (-)", 0.8, 1.2, 1.0),
-    Param("re_exp", "Re exponent (-)", 0.60, 0.70, 0.65),
-    Param("R_f_h", "fouling, hot side", 0.0, 2 * BASE.R_f_h, BASE.R_f_h),
-    Param("R_f_c", "fouling, cold side", 0.0, 2 * BASE.R_f_c, BASE.R_f_c),
-    Param("mu_c", "miscella viscosity", 0.7 * COLD.mu, 1.3 * COLD.mu, COLD.mu),
+    Param("T_h_in", "hot-water inlet T (C)", 85.0, 95.0, HOT.T_in,
+          "ASSUMED plant operating swing of +/-5 C (proposal, section 5)"),
+    Param("m_h", "hot-water flow (kg/s)", 0.85 * HOT.m, 1.15 * HOT.m, HOT.m,
+          "ASSUMED plant operating swing of +/-15 % (proposal, section 5)"),
+    Param("nu_mult", "Nu multiplier (-)", 0.8, 1.2, 1.0,
+          "ASSUMED +/-20 % correlation error: the capstone correlation "
+          "ignores the chevron angle"),
+    Param("re_exp", "Re exponent (-)", 0.60, 0.70, 0.65,
+          "ASSUMED +/-0.05 about the capstone's 0.65, anchored at Re = 4000"),
+    Param("R_f_h", "fouling, hot side", 0.0, 2 * BASE.R_f_h, BASE.R_f_h,
+          "clean (0) to twice the Sinnott (2005) value used in the capstone"),
+    Param("R_f_c", "fouling, cold side", 0.0, 2 * BASE.R_f_c, BASE.R_f_c,
+          "clean (0) to twice the Sinnott (2005) value used in the capstone"),
+    Param("jf_mult", "friction multiplier (-)", 0.8, 1.2, 1.0,
+          "ASSUMED +/-20 % error in the capstone friction correlation "
+          "j_f = 0.6 Re^-0.3 (ignores the chevron angle)"),
+    Param("mu_c", "miscella viscosity", 0.7 * COLD.mu, 1.3 * COLD.mu, COLD.mu,
+          "ASSUMED +/-30 %: no measured miscella viscosity; the 7 wt% "
+          "mixing-rule value (0.37 mPa s at 40 C) is 28 % below nominal"),
 ]
 NAMES = [p.name for p in PARAMS]
 LABELS = [p.label for p in PARAMS]
@@ -62,8 +83,9 @@ PROBLEM = dict(num_vars=len(PARAMS), names=NAMES,
                bounds=[[p.lo, p.hi] for p in PARAMS])
 NOMINAL = np.array([p.nominal for p in PARAMS])
 
-# (passes, plates): the smallest feasible design and the next-best one
-DESIGNS = [(3, 49), (2, 59)]
+# (passes, plates): smallest feasible 3-pass and 2-pass designs (constant
+# properties) and the recommended 3-pass design with margin
+DESIGNS = [(3, 49), (2, 59), (3, 85)]
 OUTPUTS = [("T_c_out", "miscella outlet T (C)", T_C_TARGET),
            ("dP_c", "cold-side dP (kPa)", DP_LIMIT / 1e3)]
 
@@ -76,7 +98,7 @@ def evaluate(x, passes, plates, M=20):
     """Rate one design for one input vector x (ordered as PARAMS)."""
     v = dict(zip(NAMES, x))
     d = replace(BASE, n_plates=plates, passes_h=passes, passes_c=passes,
-                b=v["b"], nu_mult=v["nu_mult"], re_exp=v["re_exp"],
+                nu_mult=v["nu_mult"], re_exp=v["re_exp"], jf_mult=v["jf_mult"],
                 R_f_h=v["R_f_h"], R_f_c=v["R_f_c"])
     hot = replace(HOT, T_in=v["T_h_in"], m=v["m_h"])
     cold = replace(COLD, mu=v["mu_c"])
@@ -234,7 +256,7 @@ def plot_sobol(sobol_res, path):
             ax.set_xlabel(f"share of variance in {label}", color=INK, fontsize=9)
             ax.set_title(design_title(*des), color=INK, fontsize=10, loc="left")
             style(ax)
-    axes[0, 1].legend(frameon=False, fontsize=8, loc="lower right")
+    axes[0, 1].legend(frameon=False, fontsize=8, loc="upper right")
     fig.suptitle("Sobol indices (whiskers: 95 % bootstrap interval)",
                  color=INK, fontsize=11, x=0.01, ha="left")
     fig.tight_layout()
@@ -257,7 +279,7 @@ def main():
     ap.add_argument("--sobol-n", type=int, default=1024, help="Sobol base sample (power of 2)")
     ap.add_argument("--morris-r", type=int, default=50, help="Morris trajectories")
     ap.add_argument("--cells", type=int, default=20, help="cells per channel (M)")
-    ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--workers", type=int, default=os.cpu_count() or 1)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--out", default="results", help="folder for CSV tables")
     a = ap.parse_args()
@@ -305,6 +327,9 @@ def main():
                                      ST=s["ST"][i], ST_conf=s["ST_conf"][i],
                                      feasible_fraction=st["feasible"]))
 
+    write_csv(out / "sensitivity_ranges.csv",
+              [dict(param=p.name, label=p.label, low=p.lo, high=p.hi,
+                    nominal=p.nominal, basis=p.basis) for p in PARAMS])
     write_csv(out / "sensitivity_local.csv", loc_rows)
     write_csv(out / "sensitivity_morris.csv", mor_rows)
     write_csv(out / "sensitivity_sobol.csv", sob_rows)

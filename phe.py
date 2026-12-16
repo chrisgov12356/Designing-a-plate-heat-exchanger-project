@@ -49,7 +49,7 @@ def pressure_drop(s: Stream, d: Design, channels_per_pass):
     dp_channel = 0.0
     for n in channels_per_pass:
         u, Re, _ = film_coefficient(s, d, n)
-        jf = 0.6 * Re**-0.3
+        jf = d.jf_mult * 0.6 * Re**-0.3
         dp_channel += 8 * jf * (d.L / d.D_e) * s.rho * u**2 / 2
     u_port = s.m / (s.rho * np.pi * d.d_port**2 / 4)
     dp_port = 1.3 * (s.rho * u_port**2 / 2) * len(channels_per_pass)
