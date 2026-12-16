@@ -1,0 +1,9 @@
+param,label,low,high,nominal,basis
+T_h_in,hot-water inlet T (C),85.0,95.0,90.0,"ASSUMED plant operating swing of +/-5 C (proposal, section 5)"
+m_h,hot-water flow (kg/s),3.7362104166666663,5.054872916666666,4.3955416666666665,"ASSUMED plant operating swing of +/-15 % (proposal, section 5)"
+nu_mult,Nu multiplier (-),0.8,1.2,1.0,ASSUMED +/-20 % correlation error: the capstone correlation ignores the chevron angle
+re_exp,Re exponent (-),0.6,0.7,0.65,"ASSUMED +/-0.05 about the capstone's 0.65, anchored at Re = 4000"
+R_f_h,"fouling, hot side",0.0,6.666666666666667e-05,3.3333333333333335e-05,clean (0) to twice the Sinnott (2005) value used in the capstone
+R_f_c,"fouling, cold side",0.0,0.0002,0.0001,clean (0) to twice the Sinnott (2005) value used in the capstone
+jf_mult,friction multiplier (-),0.8,1.2,1.0,ASSUMED +/-20 % error in the capstone friction correlation j_f = 0.6 Re^-0.3 (ignores the chevron angle)
+mu_c,miscella viscosity,0.000357,0.0006630000000000001,0.00051,ASSUMED +/-30 %: no measured miscella viscosity; the 7 wt% mixing-rule value (0.37 mPa s at 40 C) is 28 % below nominal

@@ -14,6 +14,7 @@ Run:  py diagrams.py            (about 1 minute; the design map is the slow part
       py diagrams.py --no-map   skip the design map
 """
 import argparse
+import os
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 from pathlib import Path
@@ -423,7 +424,7 @@ def _map_point(args):
     return r["T_c_out"], r["dP_c"] / 1e3, r["dP_h"] / 1e3
 
 
-def fig_design_map(path, workers=8):
+def fig_design_map(path, workers=os.cpu_count() or 1):
     plates = np.arange(21, 142, 4)
     gaps = np.arange(2.0, 5.01, 0.25) * 1e-3
     fig, ax = plt.subplots(1, 3, figsize=(14, 4.4), sharey=True)
@@ -510,8 +511,8 @@ def fig_variable_properties(path):
     ax[1].set(xlabel="distance travelled by the miscella (m)", ylabel="film coefficient h (W/m² K)")
     jump = np.concatenate(s_path).searchsorted(2 * d.L)
     ax[1].annotate(f"pass C3 has {len(members[('c', 2)])} channels, not {n_c}:\nslower flow, lower h",
-                   (2 * d.L + 0.05, np.concatenate(h_path)[jump] ), xytext=(14, -18),
-                   textcoords="offset points", fontsize=7.5, color=INK)
+                   (2 * d.L + 0.05, np.concatenate(h_path)[jump] ), xytext=(0.66, 0.55),
+                   textcoords="axes fraction", fontsize=7.5, color=INK)
     ax[1].set_title("Miscella heat transfer improves as it warms", color=INK, fontsize=10, loc="left")
     ax[1].legend(frameon=False, fontsize=8, loc="upper left", bbox_to_anchor=(0, 0.95))
     style(ax[1])
@@ -539,7 +540,7 @@ def fig_variable_properties(path):
                     color=INK, fontsize=10, loc="left")
     ax[2].legend(frameon=False, fontsize=8, loc="lower right")
     style(ax[2])
-    fig.suptitle("Temperature-dependent properties (provisional data, see properties.py)",
+    fig.suptitle("Temperature-dependent properties (7 wt% oil; partly assumed data, see properties.py)",
                  color=INK, fontsize=11, x=0.01, ha="left")
     fig.tight_layout()
     fig.savefig(path, dpi=150)

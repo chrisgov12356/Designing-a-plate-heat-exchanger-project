@@ -1,0 +1,20 @@
+quantity,value,unit
+required duty (10 -> 70 C),1163.06,kW
+hot-water outlet at that duty,27.0,C
+log-mean temperature difference,18.459,K
+UA needed,63.006,kW/K
+"film coefficient, hot water",11698.637,W/m2 K
+"film coefficient, miscella",5675.559,W/m2 K
+U from the correlations (13 plates),2301.596,W/m2 K
+U without the wall resistance,2531.598,W/m2 K
+area needed at that U,27.375,m2
+plates needed at that U (N - 2 convention),38.5,-
+"area of 13 plates, N - 2 convention (model)",8.25,m2
+"area of 13 plates, all-plates convention",9.75,m2
+"U needed for 13 plates, N - 2 convention",7637.146,W/m2 K
+"U needed for 13 plates, all-plates convention",6462.2,W/m2 K
+"duty of 13 plates, epsilon-NTU",757.916,kW
+"duty of 13 plates, distributed model",743.786,kW
+"miscella outlet, distributed model",48.37,C
+"cold dP, port loss x passes (model)",51.513,kPa
+"cold dP, port loss x plates (capstone)",65.608,kPa
