@@ -5,7 +5,7 @@
 
 ## Summary
 
-A solvent extraction plant that recovers wax and rice bran oil from rice husk (Governor 2022) must heat 8.58 kg/s of hexane–oil miscella from 10 °C to at least 70 °C, using 4.40 kg/s of 90 °C hot water recovered from its condensers. The pressure drop on each side must not exceed 100 kPa. We built a channel-by-channel model of a gasketed plate heat exchanger, verified it in ten ways, and used it to rate the capstone design, explain why the capstone accepted it, search for the smallest feasible design, test the effect of temperature-dependent properties, quantify sensitivity and design margins, and find the pressure that keeps the miscella liquid.
+A solvent extraction plant that recovers wax and rice bran oil from rice husk (Governor 2022) must heat 8.58 kg/s of hexane–oil miscella from 10 °C to at least 70 °C, using 4.40 kg/s of 90 °C hot water recovered from its condensers. The pressure drop on each side must not exceed 100 kPa. We built a channel-by-channel model of a gasketed plate heat exchanger, verified it with twelve automated checks, and used it to rate the capstone design, explain why the capstone accepted it, search for the smallest feasible design, test the effect of temperature-dependent properties, quantify sensitivity and design margins, and find the pressure that keeps the miscella liquid.
 
 The capstone's 13-plate, single-pass unit delivers only 744 kW, about two-thirds of the required duty, so the miscella leaves at 48 °C: at the U the correlations give, the duty needs about 27 m² of plate, three times what 13 plates provide. The smallest design that meets both limits has 3 passes and 49 plates with the capstone's constant properties, or 51 plates with temperature-dependent properties. Among the uncertain inputs, hot-water flow and temperature control the outlet temperature, and the friction factor and miscella viscosity control the pressure drop. A margin study shows that extra plates can absorb fouling and correlation error, but not a shortfall in hot-water supply. We recommend **a 3-pass unit with about 85 plates at a 3 mm gap**, which meets the target with doubled fouling and a 20 % weaker heat-transfer correlation, at a cold-side pressure drop of about 35 kPa, provided the hot-water supply is held at or above nominal. Because hexane boils at 68.7 °C at atmospheric pressure, the miscella side must also be held above about 170 kPa absolute.
 
@@ -89,7 +89,7 @@ Hexane boils at 68.7 °C at 1 atm, below the 70 °C target, so "no phase change"
 
 ## 3. Verification
 
-Table 2 lists the ten automated checks in `test_model.py`. All pass.
+Table 2 lists the twelve automated checks in `test_model.py`. All pass.
 
 **Table 2. Verification checks.**
 
@@ -101,6 +101,8 @@ Table 2 lists the ten automated checks in `test_model.py`. All pass.
 | Monotonicity | duty rises with plate count | pass |
 | Per-pass pressure drop | unequal passes summed correctly; equal passes match closed form | pass (10⁻¹²) |
 | Design-search minimality | result feasible; next smaller infeasible | pass |
+| Design-search caching | each queried configuration is rated once | pass |
+| Minimum search geometry | includes N = 2P + 1, one hot/cold channel per pass | pass |
 | Variable model, constant inputs | reproduces constant model | difference < 10⁻⁹ |
 | Variable model energy and grid | enthalpy balance; 20 → 80 cells | < 10⁻⁶; < 0.01 % |
 | Variable model vs `solve_bvp` (1 pass) | within 3 % | 1.9 %, 0.7 %, 0.3 % at 13, 41, 111 plates |
@@ -277,8 +279,8 @@ The sensitivity and margin studies point the same way. The exchanger itself can 
 ## Contributions and use of AI
 
 
-- **Ben:** design search, verification and sensitivity analysis, as allocated in the proposal. _[Ben to complete.]_
+- **Ben:** design search, verification and sensitivity analysis, as allocated in the proposal. With Codex assistance, I contributed the earlier fixes that continue searching after pressure-limit failures and sum each pass's own hydraulic losses. In the 17 December review I corrected unnecessary repeated model evaluations in the search cache and the skipped one-channel-per-pass lower bound, added two regression checks, and reran the twelve-check suite. I also added the missing SALib and pandas dependency declarations and contributed the design-search method, comparison of nominal and margin designs, and sensitivity limitations to the shared Overleaf report. The code, numerical execution and prose used AI assistance; these checks establish numerical consistency rather than experimental validation.
 - **Chris:** I set the project's question and concept: re-rating the plate heat exchanger from my capstone plant design and asking whether its 13-plate design would actually reach 70 °C within the pressure-drop limit. I supplied the design basis from my capstone report (stream data, plate geometry, correlations and fouling factors), chose the channel-by-channel modelling approach, and decided which questions the model should answer: rating the capstone unit, finding the smallest feasible design, and testing its margins. I used Claude (Anthropic) to write the first version of the model code (inputs.py, phe.py, model.py, design_search.py, test_model.py) from those inputs, and later to add the boiling check and the capstone reconciliation and to restructure the repository after the pre-report feedback. I debugged the model by running it locally, comparing its results with my capstone hand calculation, and following up where they disagreed. I also maintained the repository and presented the model and its findings in class.
 - **Cristina:** _[to complete]_
 
-**Use of AI.** We used Claude (Anthropic) and Codex (OpenAI). Claude wrote most of the code from the design basis in Chris's capstone report, including the model, design search, sensitivity analysis, property model and summary notebook. It also helped draft the README and this report. Codex and Claude found and fixed two errors in the design search. The project question, design basis, property data and modelling decisions were ours. We checked the AI's work with ten automated tests against analytical solutions, by comparing results with the capstone hand calculation, and by checking property data against the cited sources
+**Use of AI.** We used Claude (Anthropic) and Codex (OpenAI). Claude wrote most of the code from the design basis in Chris's capstone report, including the model, design search, sensitivity analysis, property model and summary notebook. It also helped draft the README and this report. Codex and Claude found and fixed two errors in the design search. The project question, design basis, property data and modelling decisions were ours. We checked the AI's work with twelve automated tests against analytical solutions, by comparing results with the capstone hand calculation, and by checking property data against the cited sources

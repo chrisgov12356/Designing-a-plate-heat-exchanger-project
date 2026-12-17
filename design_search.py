@@ -65,17 +65,22 @@ def smallest_design(max_plates=151, max_passes=3, base=Design(), rate=None):
     results = []
     for P in range(1, max_passes + 1):
         entry = dict(passes=P, n_thermal=None, r_thermal=None, n=None, r=None)
-        lo = 4 * P + 1                                  # >= 1 channel per pass
+        lo = 2 * P + 1  # N-1 channels: P hot and P cold, one per pass
         def rated(n):
             r = rate(replace(base, n_plates=n, passes_h=P, passes_c=P))
             return meets_constraints(r), r
         memo = {}
+        def cached_rating(n):
+            # setdefault(n, rated(n)) would evaluate rated(n) on cache hits too.
+            if n not in memo:
+                memo[n] = rated(n)
+            return memo[n]
         def thermal(n):
-            memo.setdefault(n, rated(n))
-            return memo[n][0][0], memo[n][1]
+            constraints, r = cached_rating(n)
+            return constraints[0], r
         def both(n):
-            memo.setdefault(n, rated(n))
-            return all(memo[n][0]), memo[n][1]
+            constraints, r = cached_rating(n)
+            return all(constraints), r
         n_t, _ = first_true(thermal, lo, max_plates)
         if n_t is not None:
             entry.update(n_thermal=n_t, r_thermal=memo[n_t][1])

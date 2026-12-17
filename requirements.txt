@@ -1,6 +1,8 @@
 numpy>=1.24
 scipy>=1.10
 matplotlib>=3.7
+SALib==1.6.0
+pandas>=2.0
 # For the notebook (optional for the scripts):
 jupyterlab
 jupytext

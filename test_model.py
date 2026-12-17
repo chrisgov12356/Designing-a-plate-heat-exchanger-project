@@ -70,9 +70,44 @@ def test_design_search_returns_smallest_feasible():
         assert all(meets_constraints(e["r"]))
         assert e["n"] >= e["n_thermal"]
         n_prev = e["n"] - 2
-        if n_prev >= 4 * e["passes"] + 1:
+        if n_prev >= 2 * e["passes"] + 1:
             d = replace(BASE, n_plates=n_prev, passes_h=e["passes"], passes_c=e["passes"])
             assert not all(meets_constraints(rate_distributed(d)))
+
+
+def test_design_search_rates_each_design_once():
+    """Thermal and joint-constraint searches share expensive solver results."""
+    from collections import Counter
+    from design_search import smallest_design
+    calls = Counter()
+
+    def rate(d):
+        calls[d.n_plates] += 1
+        return dict(T_c_out=71.0 if d.n_plates >= 13 else 69.0,
+                    dP_h=1.0, dP_c=1.0)
+
+    result = smallest_design(max_plates=21, max_passes=1, rate=rate)[0]
+    assert result['n_thermal'] == result['n'] == 13
+    assert calls and max(calls.values()) == 1
+
+
+def test_design_search_includes_one_channel_per_pass():
+    """Do not skip feasible small designs with one channel in every pass."""
+    from design_search import smallest_design
+
+    def rate(d):
+        return dict(T_c_out=71.0, dP_h=1.0, dP_c=1.0)
+
+    results = smallest_design(max_plates=9, max_passes=3, rate=rate)
+    assert [(e['passes'], e['n']) for e in results] == [(1, 3), (2, 5), (3, 7)]
+    # Also exercise the actual channel layout at the new lower bound.
+    from phe import channel_layout
+    for e in results:
+        d = replace(BASE, n_plates=e['n'], passes_h=e['passes'], passes_c=e['passes'])
+        kind, pass_of, _ = channel_layout(d)
+        for stream in 'hc':
+            for p in range(e['passes']):
+                assert sum(k == stream and q == p for k, q in zip(kind, pass_of)) == 1
 
 
 def test_variable_model_reduces_to_constant():
