@@ -30,7 +30,7 @@ python make_figures.py             # regenerate every figure and table in figure
 or run the steps one at a time:
 
 ```bash
-python test_model.py               # 10 verification checks (also works with pytest)
+python test_model.py               # 12 verification checks (also works with pytest)
 python model.py                    # rate the capstone design; figures/temperature_profiles.png
 python capstone_check.py           # why the capstone accepted 13 plates; results/capstone_check.csv
 python design_search.py            # smallest designs (constant properties); figures/duty_vs_plates.png
@@ -67,7 +67,7 @@ python sensitivity.py              # local, Morris and Sobol sensitivity (about 
 
 Ben's design-search branch (`ben/design-search-sensitivity`) has been merged; its fixes now live in `phe.py` and `design_search.py`.
 
-**Verification checks** (`test_model.py`, all passing): energy balance closes; grid convergence; agreement with the ε–NTU counterflow solution (single pass, within 3 %); duty rises with plate count; pressure drop uses each pass's own channel count; the design search returns the smallest feasible design and keeps searching past pressure failures; the variable-property model reduces exactly to the constant-property one; the variable-property enthalpy balance closes and is grid-converged; the variable-property model agrees with an independent `solve_bvp` counterflow solution (1.9 % at 13 plates, 0.3 % at 111); and the hexane Antoine equation reproduces the normal boiling point.
+**Verification checks** (`test_model.py`, all passing): energy balance closes; grid convergence; agreement with the ε–NTU counterflow solution (single pass, within 3 %); duty rises with plate count; pressure drop uses each pass's own channel count; the design search returns the smallest feasible design and keeps searching past pressure failures; the variable-property model reduces exactly to the constant-property one; the variable-property enthalpy balance closes and is grid-converged; the variable-property model agrees with an independent `solve_bvp` counterflow solution (1.9 % at 13 plates, 0.3 % at 111); the hexane Antoine equation reproduces the normal boiling point; repeated design queries reuse their solver result; and the search includes the one-channel-per-pass lower bound.
 
 ## Model assumptions
 
@@ -159,7 +159,15 @@ With constant properties, 3 passes and 45 plates reaches 70 °C but exceeds the 
 
 ### How we checked the AI's work
 
-- **Automated checks.** The 10 tests in `test_model.py` compare the model with analytical solutions (ε–NTU, `solve_bvp`) and check conservation, grid convergence and the search logic.
+- **Automated checks.** The 12 tests in `test_model.py` compare the model with analytical solutions (ε–NTU, `solve_bvp`) and check conservation, grid convergence and the search logic.
 - **Capstone numbers.** The model reproduces the capstone's stream data (Tables 9.1–9.2), and `capstone_check.py` compares it with the hand calculation.
 - **Property data.** Values were checked against the cited sources: NIST, Anton Paar, Fasina et al. and Magne et al.
 - **Our own checks.** _[Each team member: in your own words, what you checked by hand, changed or decided, and what you can explain in class.]_
+
+### Ben's contribution update on 17 December 2026
+
+With Codex assistance, I reviewed the latest shared code and reran the verification suite. I corrected the design-search cache: `dict.setdefault(n, rated(n))` evaluates the solver even when the result is already stored, so the thermal and combined-constraint searches now reuse a single rating per configuration. I also corrected the first admissible odd plate count to `2 * passes + 1`, which gives one channel per pass on each stream; the previous `4 * passes + 1` could skip valid small designs. Two new regression checks cover both cases, bringing the suite to 12 passing checks.
+
+I added SALib 1.6.0 and pandas to `requirements.txt`, because the sensitivity scripts and summary notebook depend on them. The nominal constant-property minima remain 111, 59 and 49 plates for one, two and three passes. The current variable-property results and scenario assumptions are reported separately, rather than treating the constant-property and variable-property numbers as interchangeable.
+
+I contributed the search method, nominal-design comparison, operating-margin discussion and sensitivity interpretation to the shared [Overleaf report](https://www.overleaf.com/project/6b05b1350b7d7cd627ef9323), and checked its compiled figures. Codex assisted with the code edits, test execution and report prose. These numerical checks are not experimental validation; the parameter ranges and final interpretations still require team review.
